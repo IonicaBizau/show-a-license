@@ -1,0 +1,9 @@
+License name: the Microsoft Public License
+
+By using the software, you agree to this license. If you don't agree with it, don't use the software.
+
+Words like "reproduce", "derivative works" and "distribution" mean the same as in U.S. copyright law. A "contributor" is anyone who shares code under this license, and "licensed patents" are their patents that cover their code.
+
+Every contributor lets you, for free and anywhere in the world, copy, change and share their code, and use any of their patents that cover it.
+
+The rules: you can't use the contributors' names, logos or trademarks. If you sue a contributor over patents in this software, you lose the patent rights they gave you. When you share the software, keep all the existing notices. If you share the source code, it must stay under this license; compiled versions must use a compatible license. The software comes as it is, with no promises, and you use it at your own risk.

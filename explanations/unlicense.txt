@@ -1,0 +1,9 @@
+This code belongs to everyone: it's in the public domain.
+
+Anyone can do anything with it: copy, change, publish, use, compile, sell or share it, in source or compiled form, for any purpose.
+
+Where copyright law applies, the authors give up all their copyright on this code, forever, for the good of everyone.
+
+The code comes as it is, with no promises. The authors are not responsible for any damages or problems it causes.
+
+Want to know more? Visit unlicense.org.

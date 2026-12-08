@@ -1,0 +1,13 @@
+License name: the Clear BSD License
+
+Author information
+
+You can share and use this code, changed or not, in source or compiled form, as long as you follow the three rules below (and keep in mind the patent note at the end).
+
+Rule one: if you share the source code, keep this copyright notice, the list of rules and the disclaimer in it.
+
+Rule two: if you share a compiled version, put the copyright notice, the rules and the disclaimer in its documentation or other materials.
+
+Rule three: don't use the project's name or its contributors' names to promote your own product without written permission.
+
+This license does not give you any patent rights. The code comes as it is, with no promises, and the authors are not responsible for any damages.

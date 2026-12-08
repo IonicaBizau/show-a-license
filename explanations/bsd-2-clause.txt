@@ -1,0 +1,9 @@
+Author information
+
+You can share and use this code, changed or not, in source or compiled form, as long as you follow the two rules below.
+
+Rule one: if you share the source code, keep this copyright notice, the list of rules and the disclaimer in it.
+
+Rule two: if you share a compiled version, put the copyright notice, the rules and the disclaimer in its documentation or other materials.
+
+The code comes as it is, with no promises. The authors are not responsible for any damages, no matter what happens.

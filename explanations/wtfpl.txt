@@ -1,0 +1,9 @@
+License name and version
+
+Author information (of the license text itself)
+
+You can copy and share this license, and even change it, as long as you give your changed version a different name.
+
+Here come the rules for using the software...
+
+...there is only one: do whatever you want with it. Really.

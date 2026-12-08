@@ -17,6 +17,7 @@ var licenseTable = $(".license-view table")[0]
   , viewExplanationsEl = $("tfoot", licenseTable)[0]
   , searchLicenseEl = $("input.search-license-name.awesomplete")[0]
   , linkLicenseEl = $("input.link-license-name.awesomplete")[0]
+  , loadingEl = $(".license-view .loading")[0]
     form = $('form')[0]
   ;
 
@@ -144,7 +145,20 @@ function showError(err) {
     sweetAlert(sweetErr);
 }
 
+function showLoading() {
+    tableTbody.innerHTML = "";
+    licenseTable.classList.add("hide");
+    loadingEl.classList.remove("hide");
+}
+
+function hideLoading() {
+    loadingEl.classList.add("hide");
+    licenseTable.classList.remove("hide");
+}
+
 function renderLicense(err, data) {
+
+    hideLoading();
 
     if (err) {
         return showError(err);
@@ -175,6 +189,7 @@ function renderLicense(err, data) {
 }
 
 function showLicenseView(license) {
+    showLoading();
     getLicense(license, renderLicense);
     $(".main-view", function (elm) {
         elm.classList.add("hide");
@@ -198,9 +213,10 @@ window.addEventListener("load", checkHash);
 },{"barbe":2,"elm-select":5,"err":6,"same-time":12,"whatwg-fetch":14,"year-range":15}],2:[function(require,module,exports){
 "use strict";
 
-var regexEscape = require("regex-escape"),
-    typpy = require("typpy"),
-    iterateObject = require("iterate-object");
+const regexEscape = require("regex-escape")
+    , typpy = require("typpy")
+    , iterateObject = require("iterate-object")
+    ;
 
 /**
  * barbe
@@ -225,15 +241,18 @@ function barbe(text, arr, data) {
 
     arr = arr.map(regexEscape);
 
-    var deep = function deep(obj, path) {
-        iterateObject(obj, function (value, c) {
+    let deep = (obj, path) => {
+        iterateObject(obj, (value, c) => {
             path.push(c);
             if (typpy(value, Object)) {
                 deep(value, path);
                 path.pop();
                 return;
             }
-            text = text.replace(new RegExp(arr[0] + path.join(".") + arr[1], "gm"), typpy(value, Function) ? value : String(value));
+            text = text.replace(
+                new RegExp(arr[0] + path.join(".") + arr[1], "gm")
+              , typpy(value, Function) ? value : String(value)
+            );
             path.pop();
         });
     };
@@ -244,6 +263,7 @@ function barbe(text, arr, data) {
 }
 
 module.exports = barbe;
+
 },{"iterate-object":8,"regex-escape":11,"typpy":13}],3:[function(require,module,exports){
 "use strict";
 
@@ -257,17 +277,15 @@ module.exports = barbe;
  * @param {Date} d An optional date to get the year from.
  * @returns {String|Number} The current year.
  */
-
-module.exports = function currentYear(str, d) {
+module.exports = function currentYear (str, d) {
     if (str && str.constructor === Date) {
         d = str;
         str = false;
     }
-    if (str) {
-        return currentYear(false, d).toString();
-    }
+    if (str) { return currentYear(false, d).toString(); }
     return (d || new Date()).getFullYear();
 };
+
 },{}],4:[function(require,module,exports){
 // Dependencies
 var Typpy = require("typpy");
@@ -320,7 +338,7 @@ module.exports = Deffy;
 },{"typpy":13}],5:[function(require,module,exports){
 "use strict";
 
-var typpy = require("typpy");
+const typpy = require("typpy");
 
 /**
  * elmSelect
@@ -354,8 +372,8 @@ function elmSelect(elm, fn, args, parent) {
         if (!Array.isArray(args)) {
             args = [args];
         }
-        for (var i = 0; i < elm.length; ++i) {
-            var _args = [elm[i]].concat(args);
+        for (let i = 0; i < elm.length; ++i) {
+            let _args = [elm[i]].concat(args);
             fn.apply(this, _args);
         }
     }
@@ -364,18 +382,14 @@ function elmSelect(elm, fn, args, parent) {
 }
 
 module.exports = elmSelect;
+
 },{"typpy":13}],6:[function(require,module,exports){
 "use strict";
 
-function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
-
-function _possibleConstructorReturn(self, call) { if (!self) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return call && (typeof call === "object" || typeof call === "function") ? call : self; }
-
-function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function, not " + typeof superClass); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, enumerable: false, writable: true, configurable: true } }); if (superClass) Object.setPrototypeOf ? Object.setPrototypeOf(subClass, superClass) : subClass.__proto__ = superClass; }
-
-var typpy = require("typpy"),
-    iterateObject = require("iterate-object"),
-    barbe = require("barbe");
+const typpy = require("typpy")
+    , iterateObject = require("iterate-object")
+    , barbe = require("barbe")
+    ;
 
 /**
  * Err
@@ -390,11 +404,8 @@ var typpy = require("typpy"),
  * `Error` object).
  * @return {Error} The custom `Error` instance.
  */
-module.exports = function (_Error) {
-    _inherits(Err, _Error);
-
-    function Err(error, code, data) {
-        _classCallCheck(this, Err);
+module.exports = class Err extends Error {
+    constructor (error, code, data) {
 
         // Err({ message: "...", code: "...", ... });
         if (typpy(error, Object)) {
@@ -420,19 +431,16 @@ module.exports = function (_Error) {
         }
 
         // Create the error
-
-        var _this = _possibleConstructorReturn(this, (Err.__proto__ || Object.getPrototypeOf(Err)).call(this, error));
+        super(error);
 
         if (data) {
-            iterateObject(data, function (v, n) {
-                _this[n] = v;
+            iterateObject(data, (v, n) => {
+                this[n] = v;
             });
         }
-        return _this;
     }
+};
 
-    return Err;
-}(Error);
 },{"barbe":2,"iterate-object":8,"typpy":13}],7:[function(require,module,exports){
 "use strict";
 
@@ -470,10 +478,6 @@ module.exports = function functionName(input) {
     return input.name;
 };
 },{"noop6":9}],8:[function(require,module,exports){
-"use strict";
-
-var _typeof = typeof Symbol === "function" && typeof Symbol.iterator === "symbol" ? function (obj) { return typeof obj; } : function (obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; };
-
 /**
  * iterateObject
  * Iterates an object. Note the object field order may differ.
@@ -485,8 +489,9 @@ var _typeof = typeof Symbol === "function" && typeof Symbol.iterator === "symbol
  * @return {Function} The `iterateObject` function.
  */
 function iterateObject(obj, fn) {
-    var i = 0,
-        keys = [];
+    var i = 0
+      , keys = []
+      ;
 
     if (Array.isArray(obj)) {
         for (; i < obj.length; ++i) {
@@ -494,7 +499,7 @@ function iterateObject(obj, fn) {
                 break;
             }
         }
-    } else if ((typeof obj === "undefined" ? "undefined" : _typeof(obj)) === "object" && obj !== null) {
+    } else if (typeof obj === "object" && obj !== null) {
         keys = Object.keys(obj);
         for (; i < keys.length; ++i) {
             if (fn(obj[keys[i]], keys[i], obj) === false) {
@@ -505,6 +510,7 @@ function iterateObject(obj, fn) {
 }
 
 module.exports = iterateObject;
+
 },{}],9:[function(require,module,exports){
 "use strict";
 
@@ -729,7 +735,7 @@ module.exports = RegexEscape;
 (function (process){(function (){
 "use strict";
 
-var deffy = require("deffy");
+const deffy = require("deffy");
 
 /**
  * sameTime
@@ -748,9 +754,10 @@ var deffy = require("deffy");
  */
 module.exports = function sameTime(arr, cb, store) {
 
-    var result = store,
-        complete = 0,
-        length = arr.length;
+    let result = store
+      , complete = 0
+      , length = arr.length
+      ;
 
     if (cb) {
         if (result === undefined) {
@@ -766,19 +773,18 @@ module.exports = function sameTime(arr, cb, store) {
 
     // Run functions
     arr.forEach(function (c, index) {
-        var _done = false;
+        let _done = false;
 
         // Call the current function
         c(function () {
 
-            if (_done) {
-                return;
-            }
+            if (_done) { return; }
             _done = true;
 
-            var args = [].slice.call(arguments),
-                cRes = null,
-                i = 0;
+            let args = [].slice.call(arguments)
+              , cRes = null
+              , i = 0
+              ;
 
             if (result) {
                 // Prepare the result data
@@ -789,9 +795,7 @@ module.exports = function sameTime(arr, cb, store) {
             }
 
             // Check if all functions send the responses
-            if (++complete !== length) {
-                return;
-            }
+            if (++complete !== length) { return; }
             if (result) {
                 if (!deffy(result[0], []).filter(Boolean).length) {
                     result[0] = null;
@@ -801,9 +805,12 @@ module.exports = function sameTime(arr, cb, store) {
         });
     });
 };
+
 }).call(this)}).call(this,require('_process'))
 },{"_process":10,"deffy":4}],13:[function(require,module,exports){
 "use strict";
+
+var _typeof = typeof Symbol === "function" && typeof Symbol.iterator === "symbol" ? function (obj) { return typeof obj; } : function (obj) { return obj && typeof Symbol === "function" && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; };
 
 require("function.name");
 
@@ -885,28 +892,39 @@ Typpy.get = function (input, str) {
         return str ? "nan" : NaN;
     }
 
-    return str ? input.constructor.name.toLowerCase() : input.constructor;
+    if (str) {
+        if (input.constructor) {
+            return input.constructor.name.toLowerCase();
+        }
+        return typeof input === "undefined" ? "undefined" : _typeof(input);
+    }
+
+    return input.constructor;
 };
 
 module.exports = Typpy;
 },{"function.name":7}],14:[function(require,module,exports){
+(function (global){(function (){
 (function (global, factory) {
   typeof exports === 'object' && typeof module !== 'undefined' ? factory(exports) :
   typeof define === 'function' && define.amd ? define(['exports'], factory) :
   (factory((global.WHATWGFetch = {})));
 }(this, (function (exports) { 'use strict';
 
-  var global =
+  /* eslint-disable no-prototype-builtins */
+  var g =
     (typeof globalThis !== 'undefined' && globalThis) ||
     (typeof self !== 'undefined' && self) ||
-    (typeof global !== 'undefined' && global);
+    // eslint-disable-next-line no-undef
+    (typeof global !== 'undefined' && global) ||
+    {};
 
   var support = {
-    searchParams: 'URLSearchParams' in global,
-    iterable: 'Symbol' in global && 'iterator' in Symbol,
+    searchParams: 'URLSearchParams' in g,
+    iterable: 'Symbol' in g && 'iterator' in Symbol,
     blob:
-      'FileReader' in global &&
-      'Blob' in global &&
+      'FileReader' in g &&
+      'Blob' in g &&
       (function() {
         try {
           new Blob();
@@ -915,8 +933,8 @@ module.exports = Typpy;
           return false
         }
       })(),
-    formData: 'FormData' in global,
-    arrayBuffer: 'ArrayBuffer' in global
+    formData: 'FormData' in g,
+    arrayBuffer: 'ArrayBuffer' in g
   };
 
   function isDataView(obj) {
@@ -987,6 +1005,9 @@ module.exports = Typpy;
       }, this);
     } else if (Array.isArray(headers)) {
       headers.forEach(function(header) {
+        if (header.length != 2) {
+          throw new TypeError('Headers constructor: expected name/value pair to be length 2, found' + header.length)
+        }
         this.append(header[0], header[1]);
       }, this);
     } else if (headers) {
@@ -1057,6 +1078,7 @@ module.exports = Typpy;
   }
 
   function consumed(body) {
+    if (body._noBody) return
     if (body.bodyUsed) {
       return Promise.reject(new TypeError('Already read'))
     }
@@ -1084,7 +1106,9 @@ module.exports = Typpy;
   function readBlobAsText(blob) {
     var reader = new FileReader();
     var promise = fileReaderReady(reader);
-    reader.readAsText(blob);
+    var match = /charset=([A-Za-z0-9_-]+)/.exec(blob.type);
+    var encoding = match ? match[1] : 'utf-8';
+    reader.readAsText(blob, encoding);
     return promise
   }
 
@@ -1122,9 +1146,11 @@ module.exports = Typpy;
         semantic of setting Request.bodyUsed in the constructor before
         _initBody is called.
       */
+      // eslint-disable-next-line no-self-assign
       this.bodyUsed = this.bodyUsed;
       this._bodyInit = body;
       if (!body) {
+        this._noBody = true;
         this._bodyText = '';
       } else if (typeof body === 'string') {
         this._bodyText = body;
@@ -1172,28 +1198,29 @@ module.exports = Typpy;
           return Promise.resolve(new Blob([this._bodyText]))
         }
       };
-
-      this.arrayBuffer = function() {
-        if (this._bodyArrayBuffer) {
-          var isConsumed = consumed(this);
-          if (isConsumed) {
-            return isConsumed
-          }
-          if (ArrayBuffer.isView(this._bodyArrayBuffer)) {
-            return Promise.resolve(
-              this._bodyArrayBuffer.buffer.slice(
-                this._bodyArrayBuffer.byteOffset,
-                this._bodyArrayBuffer.byteOffset + this._bodyArrayBuffer.byteLength
-              )
-            )
-          } else {
-            return Promise.resolve(this._bodyArrayBuffer)
-          }
-        } else {
-          return this.blob().then(readBlobAsArrayBuffer)
-        }
-      };
     }
+
+    this.arrayBuffer = function() {
+      if (this._bodyArrayBuffer) {
+        var isConsumed = consumed(this);
+        if (isConsumed) {
+          return isConsumed
+        } else if (ArrayBuffer.isView(this._bodyArrayBuffer)) {
+          return Promise.resolve(
+            this._bodyArrayBuffer.buffer.slice(
+              this._bodyArrayBuffer.byteOffset,
+              this._bodyArrayBuffer.byteOffset + this._bodyArrayBuffer.byteLength
+            )
+          )
+        } else {
+          return Promise.resolve(this._bodyArrayBuffer)
+        }
+      } else if (support.blob) {
+        return this.blob().then(readBlobAsArrayBuffer)
+      } else {
+        throw new Error('could not read as ArrayBuffer')
+      }
+    };
 
     this.text = function() {
       var rejected = consumed(this);
@@ -1226,7 +1253,7 @@ module.exports = Typpy;
   }
 
   // HTTP methods whose capitalization should be normalized
-  var methods = ['DELETE', 'GET', 'HEAD', 'OPTIONS', 'POST', 'PUT'];
+  var methods = ['CONNECT', 'DELETE', 'GET', 'HEAD', 'OPTIONS', 'PATCH', 'POST', 'PUT', 'TRACE'];
 
   function normalizeMethod(method) {
     var upcased = method.toUpperCase();
@@ -1267,7 +1294,12 @@ module.exports = Typpy;
     }
     this.method = normalizeMethod(options.method || this.method || 'GET');
     this.mode = options.mode || this.mode || null;
-    this.signal = options.signal || this.signal;
+    this.signal = options.signal || this.signal || (function () {
+      if ('AbortController' in g) {
+        var ctrl = new AbortController();
+        return ctrl.signal;
+      }
+    }());
     this.referrer = null;
 
     if ((this.method === 'GET' || this.method === 'HEAD') && body) {
@@ -1329,7 +1361,11 @@ module.exports = Typpy;
         var key = parts.shift().trim();
         if (key) {
           var value = parts.join(':').trim();
-          headers.append(key, value);
+          try {
+            headers.append(key, value);
+          } catch (error) {
+            console.warn('Response ' + error.message);
+          }
         }
       });
     return headers
@@ -1347,6 +1383,9 @@ module.exports = Typpy;
 
     this.type = 'default';
     this.status = options.status === undefined ? 200 : options.status;
+    if (this.status < 200 || this.status > 599) {
+      throw new RangeError("Failed to construct 'Response': The status provided (0) is outside the range [200, 599].")
+    }
     this.ok = this.status >= 200 && this.status < 300;
     this.statusText = options.statusText === undefined ? '' : '' + options.statusText;
     this.headers = new Headers(options.headers);
@@ -1366,7 +1405,9 @@ module.exports = Typpy;
   };
 
   Response.error = function() {
-    var response = new Response(null, {status: 0, statusText: ''});
+    var response = new Response(null, {status: 200, statusText: ''});
+    response.ok = false;
+    response.status = 0;
     response.type = 'error';
     return response
   };
@@ -1381,7 +1422,7 @@ module.exports = Typpy;
     return new Response(null, {status: status, headers: {location: url}})
   };
 
-  exports.DOMException = global.DOMException;
+  exports.DOMException = g.DOMException;
   try {
     new exports.DOMException();
   } catch (err) {
@@ -1411,10 +1452,16 @@ module.exports = Typpy;
 
       xhr.onload = function() {
         var options = {
-          status: xhr.status,
           statusText: xhr.statusText,
           headers: parseHeaders(xhr.getAllResponseHeaders() || '')
         };
+        // This check if specifically for when a user fetches a file locally from the file system
+        // Only if the status is out of a normal range
+        if (request.url.indexOf('file://') === 0 && (xhr.status < 200 || xhr.status > 599)) {
+          options.status = 200;
+        } else {
+          options.status = xhr.status;
+        }
         options.url = 'responseURL' in xhr ? xhr.responseURL : options.headers.get('X-Request-URL');
         var body = 'response' in xhr ? xhr.response : xhr.responseText;
         setTimeout(function() {
@@ -1430,7 +1477,7 @@ module.exports = Typpy;
 
       xhr.ontimeout = function() {
         setTimeout(function() {
-          reject(new TypeError('Network request failed'));
+          reject(new TypeError('Network request timed out'));
         }, 0);
       };
 
@@ -1442,7 +1489,7 @@ module.exports = Typpy;
 
       function fixUrl(url) {
         try {
-          return url === '' && global.location.href ? global.location.href : url
+          return url === '' && g.location.href ? g.location.href : url
         } catch (e) {
           return url
         }
@@ -1460,17 +1507,22 @@ module.exports = Typpy;
         if (support.blob) {
           xhr.responseType = 'blob';
         } else if (
-          support.arrayBuffer &&
-          request.headers.get('Content-Type') &&
-          request.headers.get('Content-Type').indexOf('application/octet-stream') !== -1
+          support.arrayBuffer
         ) {
           xhr.responseType = 'arraybuffer';
         }
       }
 
-      if (init && typeof init.headers === 'object' && !(init.headers instanceof Headers)) {
+      if (init && typeof init.headers === 'object' && !(init.headers instanceof Headers || (g.Headers && init.headers instanceof g.Headers))) {
+        var names = [];
         Object.getOwnPropertyNames(init.headers).forEach(function(name) {
+          names.push(normalizeName(name));
           xhr.setRequestHeader(name, normalizeValue(init.headers[name]));
+        });
+        request.headers.forEach(function(value, name) {
+          if (names.indexOf(name) === -1) {
+            xhr.setRequestHeader(name, value);
+          }
         });
       } else {
         request.headers.forEach(function(value, name) {
@@ -1495,11 +1547,11 @@ module.exports = Typpy;
 
   fetch.polyfill = true;
 
-  if (!global.fetch) {
-    global.fetch = fetch;
-    global.Headers = Headers;
-    global.Request = Request;
-    global.Response = Response;
+  if (!g.fetch) {
+    g.fetch = fetch;
+    g.Headers = Headers;
+    g.Request = Request;
+    g.Response = Response;
   }
 
   exports.Headers = Headers;
@@ -1511,10 +1563,11 @@ module.exports = Typpy;
 
 })));
 
+}).call(this)}).call(this,typeof global !== "undefined" ? global : typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : {})
 },{}],15:[function(require,module,exports){
 "use strict";
 
-var year = require("current-year");
+const year = require("current-year");
 
 /**
  * yearRange
@@ -1526,19 +1579,19 @@ var year = require("current-year");
  * @param {Number|Date} date2 The second date or the year.
  * @returns {String} The year range.
  */
-module.exports = function yearRange(date1, date2) {
-    var getY = function getY(x) {
-        return typeof x === "number" ? x.toString() : year(true, x);
-    },
-        y1 = getY(date1),
-        y2 = getY(date2);
+module.exports = function yearRange (date1, date2) {
+    let getY = x => typeof x === "number" ? x.toString() : year(true, x)
+      , y1 = getY(date1)
+      , y2 = getY(date2)
+      ;
 
     if (y1 === y2) {
         return y1;
     }
 
-    var p1 = y1.slice(0, -2),
-        p2 = y2.slice(0, -2);
+    let p1 = y1.slice(0, -2)
+      , p2 = y2.slice(0, -2)
+      ;
 
     if (p1 === p2) {
         return y1 + "-" + y2.substr(2);
@@ -1546,4 +1599,5 @@ module.exports = function yearRange(date1, date2) {
 
     return y1 + "-" + y2;
 };
+
 },{"current-year":3}]},{},[1]);
